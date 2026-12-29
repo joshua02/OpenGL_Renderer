@@ -11,6 +11,9 @@
 #include "drawable.h"
 #include "texture.h"
 
+
+// TODO: move asset loading from engine to renderer
+
 struct SpriteHandle {
 	int id{};
 };
