@@ -9,10 +9,12 @@ public:
 	GameObject* parent{ nullptr };
 
 	virtual void process(float dt) {};
+	virtual void renderFrame() {};
 
 	void processChildren(float dt) {
 		for (std::unique_ptr<GameObject>& go : getChildren()) {
 			go->process(dt);
+			go->renderFrame();
 			go->processChildren(dt);
 		}
 	}

@@ -9,6 +9,17 @@
 #include "imgui_menu.h"
 #include "vec2.h"
 #include "drawable.h"
+#include "texture.h"
+
+struct SpriteHandle {
+	int id{};
+};
+
+struct SpriteRenderCommand {
+	SpriteHandle sprite;
+	glm::mat4 transform;
+	int zIndex;
+};
 
 class Renderer {
 public:
@@ -28,6 +39,21 @@ public:
 		return instance;
 	}
 
+	SpriteHandle createSprite(Texture* texture);
+	void destroySprite(SpriteHandle sprite);
+	Drawable spriteGeometry;
+	Shader* spriteShader;
+
+	Texture createTexture(std::string_view texturePath);
+	void destroyTexture(Texture texture);
+
+	Shader createShader();
+	void destroyShader();
+
+	void submitCommand(SpriteRenderCommand src);
+
+	void setupGeometry();
+
 private:
 	//SDL
 	SDL_Window* window{ nullptr };
@@ -35,12 +61,17 @@ private:
 	SDL_GLContext context{};
 	
 	//Renderer
-	
 	glm::mat4 projMatrix{};
 	glm::mat4 viewMatrix{};
 
 	std::flat_multimap<int, Drawable*> drawables;
 	std::vector<Drawable*> opaqueDrawables;
+
+	std::vector<SpriteRenderCommand> commands;
+	std::vector<Texture> textures;
+	std::vector<Texture> sprites;
+
+	
 
 	void initWindow(std::uint32_t width = 800, std::uint32_t height = 600);
 	void drawFrame();

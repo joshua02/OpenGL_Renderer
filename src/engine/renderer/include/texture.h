@@ -55,7 +55,7 @@ public:
 
 	~Texture() {
 		//std::cout << "texture deconstructor\n";
-		glDeleteTextures(1, &id);
+		//glDeleteTextures(1, &id);
 	}
 
 public:

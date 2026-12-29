@@ -14,6 +14,11 @@ Renderer::Renderer() {
 void Renderer::init() {
 	initWindow();
 	imguiMenu.imguiInit(window, &context);
+
+	spriteShader = AssetLoader::getInstance().getShader("shaders/textureShader.vert", "shaders/textureShader.frag");
+
+	setupGeometry();
+
 }
 
 void Renderer::initWindow(std::uint32_t width, std::uint32_t height) {
@@ -93,17 +98,44 @@ void Renderer::drawFrame() {
 	glClearColor(imguiMenu.clear_color.x, imguiMenu.clear_color.y, imguiMenu.clear_color.z, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	//TODO: batch drawable objects into a single VBO object and only store offsets
+	//TODO: store command queue describing what needs to be drawn this frame, iterate through this instead of drawables
 
-	// Draw all opaque objects first
-	for (Drawable* drawable : opaqueDrawables) {
-		drawable->draw(projMatrix, viewMatrix);
+
+	//TODO: sort
+
+	int i{};
+	for (SpriteRenderCommand& src : commands) {
+		spriteShader->use();
+
+		spriteShader->setUniformMatrix4fv("transform", src.transform);
+		spriteShader->setUniformMatrix4fv("proj", projMatrix);
+		spriteShader->setUniformMatrix4fv("view", viewMatrix);
+		spriteShader->setUniform4f("tintColor", 1.0f, 1.0f, 1.0f, 1.0f);
+		//std::cout << "Texture id: " << sprites.at(src.sprite.id).id << '\n';
+		sprites.at(src.sprite.id).use();
+
+		glBindVertexArray(spriteGeometry.VAO);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glBindVertexArray(0);
+
+		//std::cout << "Render command " << i << '\n';
+		i++;
+
+
 	}
 
-	//Draw transparent objects, should already be sorted based on zIndex
-	for (auto it{ drawables.begin() }; it != drawables.end(); ++it) {
-		it->second->draw(projMatrix, viewMatrix);
-	}
+	//// Draw all opaque objects first
+	//for (Drawable* drawable : opaqueDrawables) {
+	//	drawable->draw(projMatrix, viewMatrix);
+	//}
+
+	////Draw transparent objects, should already be sorted based on zIndex
+	//for (auto it{ drawables.begin() }; it != drawables.end(); ++it) {
+	//	it->second->draw(projMatrix, viewMatrix);
+	//}
+
+	// Reset render commands
+	commands.clear();
 	
 }
 
@@ -115,4 +147,68 @@ void Renderer::addDrawable(Drawable* drawable) {
 	else {
 		drawables.insert(std::make_pair(drawable->zIndex, drawable));
 	}
+}
+
+SpriteHandle Renderer::createSprite(Texture* texture) {
+	static int index{};
+	//TODO: make sure texture is loaded
+
+	sprites.push_back(*texture);
+
+	SpriteHandle sh{ index++ };
+
+	return sh;
+}
+
+void Renderer::destroySprite(SpriteHandle sprite) {
+	//TODO
+}
+
+void Renderer::submitCommand(SpriteRenderCommand src) {
+	commands.push_back(src);
+}
+
+
+Texture Renderer::createTexture(std::string_view texturePath) {
+	Texture texture{ texturePath };
+	textures.push_back(texture);
+	return texture;
+}
+void Renderer::destroyTexture(Texture texture) {
+
+}
+
+void Renderer::setupGeometry() {
+	// Sprite Geometry
+	std::array<float, 32> vertices{
+		//positions			//texture coords
+		-0.5f, 0.5f, 0,		0.0f, 0.0f,
+		-0.5f, -0.5f, 0,	0.0f, 1.0f,
+		0.5f, -0.5f, 0,		1.0f, 1.0f,
+		0.5f, 0.5f, 0,		1.0f, 0.0f
+	};
+	std::array<unsigned int, 6> indices{
+		0, 1, 3,
+		1, 2, 3
+	};
+
+	glGenVertexArrays(1, &spriteGeometry.VAO);
+	glGenBuffers(1, &spriteGeometry.VBO);
+	glGenBuffers(1, &spriteGeometry.EBO);
+
+	glBindVertexArray(spriteGeometry.VAO);
+
+	glBindBuffer(GL_ARRAY_BUFFER, spriteGeometry.VBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * vertices.size(), vertices.data(), GL_STATIC_DRAW);
+
+
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, spriteGeometry.EBO);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(float) * indices.size(), indices.data(), GL_STATIC_DRAW);
+
+
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+
+	glEnableVertexAttribArray(0);
+	glEnableVertexAttribArray(1);
 }

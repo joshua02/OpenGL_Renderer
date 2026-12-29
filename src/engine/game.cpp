@@ -95,6 +95,7 @@ void Game::run() {
 void Game::process(float dt) {
 	for (std::unique_ptr<GameObject>& go : scene.getRoot()->getChildren()) {
 		go->process(dt);
+		go->renderFrame();
 		go->processChildren(dt);
 	}
 }

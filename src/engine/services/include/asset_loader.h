@@ -16,6 +16,8 @@ TODO:
 all file paths are appended to the resources directory
 subsequent calls to load functions return the already loaded asset
 
+These should be owned by the renderer instead
+
 */
 
 
@@ -71,7 +73,7 @@ private:
 			std::forward_as_tuple(std::string{ texturePath }), 
 			std::forward_as_tuple(RESOURCES_PATH + std::string{texturePath})
 		)};
-		//std::cout << it->first << " loaded\n";
+		std::cout << it->first << " loaded at " << it->second.id << "\n";
 		//std::cout << "textures map has " << textures.size() << " elements\n";
 		return &it->second;
 	}

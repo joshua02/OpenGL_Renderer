@@ -5,7 +5,7 @@
 #include "gameObject.h"
 #include "vec2.h"
 #include "transform.h"
-#include "textured_quad.h"
+#include "renderer.h"
 
 class Sprite : public GameObject {
 public:
@@ -16,10 +16,12 @@ public:
 	Vec2 size{};
 	int zIndex{};
 
-	TexturedQuad rendererQuad;
+	SpriteHandle spriteHandle;
 
 	Sprite(Vec2 pos, Vec2 size, Texture* texture, int zIndex);
 	~Sprite();
+
+	void renderFrame() override;
 };
 
 #endif

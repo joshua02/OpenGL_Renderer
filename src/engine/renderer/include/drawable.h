@@ -18,11 +18,16 @@ public:
 		OPAQUE
 	};
 
+	Drawable() = default;
 	Drawable(int zIndex, bool opaque) : zIndex{ zIndex }, opaque{ opaque } {};
 
 	Shader* shader{ nullptr };
 	int zIndex{};
 	bool opaque{};
+
+	GLuint VAO{};	//stores vertex attribute data
+	GLuint VBO{};	//stores vertex data
+	GLuint EBO{};	//stores index data
 
 	virtual void draw(glm::mat4 proj, glm::mat4 view) const {
 		throw std::runtime_error("Drawable derived class's draw method is not implemented");
@@ -32,10 +37,9 @@ public:
 	}
 
 	virtual ~Drawable() = default;
-protected:
-	GLuint VAO{};	//stores vertex attribute data
-	GLuint VBO{};	//stores vertex data
-	GLuint EBO{};	//stores index data
+
+
+
 };
 
 class Line : public Drawable {
