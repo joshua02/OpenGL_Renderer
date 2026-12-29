@@ -111,6 +111,18 @@ void Renderer::drawFrame() {
 		spriteShader->setUniformMatrix4fv("proj", projMatrix);
 		spriteShader->setUniformMatrix4fv("view", viewMatrix);
 		spriteShader->setUniform4f("tintColor", 1.0f, 1.0f, 1.0f, 1.0f);
+
+		// Handle texture atlas TODO: better to handle in shader?
+
+		float frameWidth{ 1.0f / src.atlasSettings.columns };
+		float frameHeight{ 1.0f / src.atlasSettings.rows };
+
+		int atlasColumn{ src.frame % src.atlasSettings.columns };
+		int atlasRow{ static_cast<int>(std::floor(src.frame / src.atlasSettings.columns)) };
+
+		spriteShader->setUniform2f("TexSize", frameWidth, frameHeight);
+		spriteShader->setUniform2f("TexOffset", frameWidth*atlasColumn, frameHeight*atlasRow);
+
 		//std::cout << "Texture id: " << sprites.at(src.sprite.id).id << '\n';
 		sprites.at(src.sprite.id).use();
 

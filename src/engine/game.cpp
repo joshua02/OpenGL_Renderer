@@ -5,6 +5,7 @@
 
 #include "renderer.h"
 #include "sprite.h"
+#include "animated_sprite.h"
 #include "scene.h"
 #include "player_character.h"
 #include "canvas.h"
@@ -43,6 +44,15 @@ void Game::init() {
 		10
 	);
 	scene.getRoot()->addChild(std::move(pixelArt));
+
+	std::unique_ptr<AnimatedSprite> animatedTest = std::make_unique<AnimatedSprite>(
+		Vec2{ 600.0f, 300.0f },
+		Vec2{ 32.0f, 32.0f },
+		assets.getTexture("images/animated_test.png"),	//TODO: needs nearest neighbor filter
+		TextureAtlasSettings{2, 2},
+		10
+	);
+	scene.getRoot()->addChild(std::move(animatedTest));
 
 	std::unique_ptr<PlayerCharacter> pika = std::make_unique<PlayerCharacter>(
 		Vec2{ 300.0f, 300.0f },

@@ -12,9 +12,15 @@ enum class TextureFilter {
 	NEAREST
 };
 
+// TODO: add setting for incrementing along row or column?
+struct TextureAtlasSettings {
+	int rows{1};
+	int columns{1};
+};
+
 class Texture {
 public:
-	Texture(std::string_view texturePath, TextureFilter filter = TextureFilter::LINEAR) {
+	Texture(std::string_view texturePath, TextureFilter filter = TextureFilter::NEAREST) {
 		glGenTextures(1, &id);
 		glBindTexture(GL_TEXTURE_2D, id);
 

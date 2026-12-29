@@ -22,6 +22,8 @@ struct SpriteRenderCommand {
 	SpriteHandle sprite;
 	glm::mat4 transform;
 	int zIndex;
+	TextureAtlasSettings atlasSettings{};
+	int frame{ 0 };
 };
 
 class Renderer {
