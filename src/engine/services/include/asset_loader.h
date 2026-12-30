@@ -67,15 +67,16 @@ private:
 		return &it->second;
 	}
 	Texture* loadTexture(std::string_view texturePath) {
-		//auto [it, success] { textures.emplace(std::string{ texturePath }, Texture{ RESOURCES_PATH + std::string{texturePath} })};
-		auto [it, success] { textures.emplace(
-			std::piecewise_construct, 
-			std::forward_as_tuple(std::string{ texturePath }), 
-			std::forward_as_tuple(RESOURCES_PATH + std::string{texturePath})
-		)};
-		std::cout << it->first << " loaded at " << it->second.id << "\n";
-		//std::cout << "textures map has " << textures.size() << " elements\n";
-		return &it->second;
+		////auto [it, success] { textures.emplace(std::string{ texturePath }, Texture{ RESOURCES_PATH + std::string{texturePath} })};
+		//auto [it, success] { textures.emplace(
+		//	std::piecewise_construct, 
+		//	std::forward_as_tuple(std::string{ texturePath }), 
+		//	std::forward_as_tuple(RESOURCES_PATH + std::string{texturePath})
+		//)};
+		//std::cout << it->first << " loaded at " << it->second.id << "\n";
+		////std::cout << "textures map has " << textures.size() << " elements\n";
+		//return &it->second;
+		return nullptr;
 	}
 };
 

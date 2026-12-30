@@ -10,7 +10,7 @@
 
 class PlayerCharacter : public Sprite {
 public:
-	PlayerCharacter(Vec2 pos, Vec2 size, Texture* texture, int zIndex) : Sprite(pos, size, texture, zIndex) {}
+	PlayerCharacter(Vec2 pos, Vec2 size, TextureHandle texture, int zIndex) : Sprite(pos, size, texture, zIndex) {}
 	
 	float speed{ 500.0f };
 

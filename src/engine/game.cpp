@@ -16,7 +16,7 @@ void Game::init() {
 
 	// Register actions
 
-	inputManager.setActionKeys(Action::MoveLeft, {SDL_SCANCODE_A, SDL_SCANCODE_LEFT});
+	inputManager.setActionKeys(Action::MoveLeft, { SDL_SCANCODE_A, SDL_SCANCODE_LEFT });
 	inputManager.setActionKeys(Action::MoveRight, { SDL_SCANCODE_D, SDL_SCANCODE_RIGHT });
 	inputManager.setActionKeys(Action::MoveUp, { SDL_SCANCODE_W, SDL_SCANCODE_UP });
 	inputManager.setActionKeys(Action::MoveDown, { SDL_SCANCODE_S, SDL_SCANCODE_DOWN });
@@ -27,12 +27,12 @@ void Game::init() {
 
 	// Add sprites to the scene
 
-	AssetLoader& assets{ AssetLoader::getInstance() };
+	TextureLoadSettings defaultLoad{ TextureFilter::NEAREST, TextureAtlasSettings{ 1,1 } };
 
 	std::unique_ptr<Sprite> cat = std::make_unique<Sprite>(
 		Vec2{ 100.0f, 100.0f },
 		Vec2{ 200.0f, 200.0f },
-		assets.getTexture("images/dog6.jpg"),
+		Renderer::getInstance().createTexture("images/dog6.jpg", defaultLoad),
 		5
 	);
 	scene.getRoot()->addChild(std::move(cat));
@@ -40,7 +40,7 @@ void Game::init() {
 	std::unique_ptr<Sprite> pixelArt = std::make_unique<Sprite>(
 		Vec2{ 300.0f, 300.0f },
 		Vec2{ 200.0f, 200.0f },
-		assets.getTexture("images/pixel_test.png"),	//TODO: needs nearest neighbor filter
+		Renderer::getInstance().createTexture("images/pixel_test.png", defaultLoad),
 		10
 	);
 	scene.getRoot()->addChild(std::move(pixelArt));
@@ -48,8 +48,7 @@ void Game::init() {
 	std::unique_ptr<AnimatedSprite> animatedTest = std::make_unique<AnimatedSprite>(
 		Vec2{ 600.0f, 300.0f },
 		Vec2{ 32.0f, 32.0f },
-		assets.getTexture("images/animated_test.png"),	//TODO: needs nearest neighbor filter
-		TextureAtlasSettings{2, 2},
+		Renderer::getInstance().createTexture("images/animated_test.png", TextureLoadSettings{ TextureFilter::NEAREST, TextureAtlasSettings{ 2,2 }}),
 		10
 	);
 	scene.getRoot()->addChild(std::move(animatedTest));
@@ -57,7 +56,7 @@ void Game::init() {
 	std::unique_ptr<PlayerCharacter> pika = std::make_unique<PlayerCharacter>(
 		Vec2{ 300.0f, 300.0f },
 		Vec2{ 100.0f, 100.0f },
-		assets.getTexture("images/Pikachu.png"),
+		Renderer::getInstance().createTexture("images/Pikachu.png", defaultLoad),
 		20);
 	scene.getRoot()->addChild(std::move(pika));
 

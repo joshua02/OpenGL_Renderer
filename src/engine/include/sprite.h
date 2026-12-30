@@ -9,7 +9,7 @@
 
 class Sprite : public GameObject {
 public:
-	Texture* texture{};
+	TextureHandle texture{};
 
 	Transform transform{};
 	Vec2 pos{};
@@ -18,7 +18,7 @@ public:
 
 	SpriteHandle spriteHandle;
 
-	Sprite(Vec2 pos, Vec2 size, Texture* texture, int zIndex);
+	Sprite(Vec2 pos, Vec2 size, TextureHandle texture, int zIndex);
 	~Sprite();
 
 	void renderFrame() override;

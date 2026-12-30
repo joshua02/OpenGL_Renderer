@@ -13,6 +13,9 @@
 
 
 // TODO: move asset loading from engine to renderer
+struct TextureHandle {
+	int id{};
+};
 
 struct SpriteHandle {
 	int id{};
@@ -22,7 +25,6 @@ struct SpriteRenderCommand {
 	SpriteHandle sprite;
 	glm::mat4 transform;
 	int zIndex;
-	TextureAtlasSettings atlasSettings{};
 	int frame{ 0 };
 };
 
@@ -44,12 +46,12 @@ public:
 		return instance;
 	}
 
-	SpriteHandle createSprite(Texture* texture);
+	SpriteHandle createSprite(TextureHandle texture);
 	void destroySprite(SpriteHandle sprite);
 	Drawable spriteGeometry;
 	Shader* spriteShader;
 
-	Texture createTexture(std::string_view texturePath);
+	TextureHandle createTexture(std::string_view texturePath, TextureLoadSettings settings);
 	void destroyTexture(Texture texture);
 
 	Shader createShader();
@@ -74,7 +76,7 @@ private:
 
 	std::vector<SpriteRenderCommand> commands;
 	std::vector<Texture> textures;
-	std::vector<Texture> sprites;
+	std::vector<TextureHandle> sprites;
 
 	
 

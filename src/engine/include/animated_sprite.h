@@ -11,7 +11,7 @@
 class AnimatedSprite : public Sprite {
 public:
 
-	AnimatedSprite(Vec2 pos, Vec2 size, Texture* texture, TextureAtlasSettings tas, int zIndex);
+	AnimatedSprite(Vec2 pos, Vec2 size, TextureHandle texture, int zIndex);
 	~AnimatedSprite();
 
 	TextureAtlasSettings tas{};

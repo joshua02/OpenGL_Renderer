@@ -114,17 +114,31 @@ void Renderer::drawFrame() {
 
 		// Handle texture atlas TODO: better to handle in shader?
 
-		float frameWidth{ 1.0f / src.atlasSettings.columns };
-		float frameHeight{ 1.0f / src.atlasSettings.rows };
 
-		int atlasColumn{ src.frame % src.atlasSettings.columns };
-		int atlasRow{ static_cast<int>(std::floor(src.frame / src.atlasSettings.columns)) };
+		TextureAtlasSettings tas;
+		// TODO: change this
+		for (const Texture& texture : textures) {
+			if (texture.id == sprites.at(src.sprite.id).id) {
+				texture.use();
+				tas = texture.atlasInfo;
+				break;
+			}
+		}
+
+
+
+		float frameWidth{ 1.0f / tas.columns };
+		float frameHeight{ 1.0f / tas.rows };
+
+		int atlasColumn{ src.frame % tas.columns };
+		int atlasRow{ static_cast<int>(std::floor(src.frame / tas.columns)) };
 
 		spriteShader->setUniform2f("TexSize", frameWidth, frameHeight);
 		spriteShader->setUniform2f("TexOffset", frameWidth*atlasColumn, frameHeight*atlasRow);
 
 		//std::cout << "Texture id: " << sprites.at(src.sprite.id).id << '\n';
-		sprites.at(src.sprite.id).use();
+		
+		//sprites.at(src.sprite.id).use();
 
 		glBindVertexArray(spriteGeometry.VAO);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
@@ -161,11 +175,11 @@ void Renderer::addDrawable(Drawable* drawable) {
 	}
 }
 
-SpriteHandle Renderer::createSprite(Texture* texture) {
+SpriteHandle Renderer::createSprite(TextureHandle texture) {
 	static int index{};
 	//TODO: make sure texture is loaded
 
-	sprites.push_back(*texture);
+	sprites.push_back(texture);
 
 	SpriteHandle sh{ index++ };
 
@@ -181,11 +195,12 @@ void Renderer::submitCommand(SpriteRenderCommand src) {
 }
 
 
-Texture Renderer::createTexture(std::string_view texturePath) {
-	Texture texture{ texturePath };
+TextureHandle Renderer::createTexture(std::string_view texturePath, TextureLoadSettings settings) {
+	Texture texture{ RESOURCES_PATH + std::string{ texturePath }, settings };
 	textures.push_back(texture);
-	return texture;
+	return TextureHandle{static_cast<int>(texture.id)};
 }
+
 void Renderer::destroyTexture(Texture texture) {
 
 }

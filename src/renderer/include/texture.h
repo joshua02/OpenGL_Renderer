@@ -18,9 +18,18 @@ struct TextureAtlasSettings {
 	int columns{1};
 };
 
+struct TextureLoadSettings {
+	TextureFilter filter{TextureFilter::NEAREST};
+	TextureAtlasSettings atlasInfo{};
+};
+
 class Texture {
 public:
-	Texture(std::string_view texturePath, TextureFilter filter = TextureFilter::NEAREST) {
+
+	GLuint id{};
+	TextureAtlasSettings atlasInfo;
+
+	Texture(std::string_view texturePath, TextureLoadSettings loadSettings) : atlasInfo{ loadSettings.atlasInfo } {
 		glGenTextures(1, &id);
 		glBindTexture(GL_TEXTURE_2D, id);
 
@@ -29,7 +38,7 @@ public:
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 
-		switch (filter) {
+		switch (loadSettings.filter) {
 		case TextureFilter::LINEAR:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			break;
@@ -37,8 +46,6 @@ public:
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 			break;
 		}
-		
-
 
 		int width{};
 		int height{};
@@ -63,10 +70,6 @@ public:
 		//std::cout << "texture deconstructor\n";
 		//glDeleteTextures(1, &id);
 	}
-
-public:
-	GLuint id{};
-
 };
 
 
