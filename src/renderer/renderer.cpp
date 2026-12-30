@@ -7,6 +7,8 @@
 
 #include "imgui_menu.h"
 
+#include <iostream>
+
 Renderer::Renderer() {
 
 }
@@ -114,6 +116,8 @@ void Renderer::drawFrame() {
 
 		// Handle texture atlas TODO: better to handle in shader?
 
+		glm::vec3 position = glm::vec3(src.transform[3]);
+		//std::cout << "Command: "  << position.x << ", " << position.y << '\n';
 
 		TextureAtlasSettings tas;
 		// TODO: change this

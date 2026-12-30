@@ -10,6 +10,7 @@
 #include "player_character.h"
 #include "canvas.h"
 #include "rng.h"
+#include "tilemap.h"
 
 void Game::init() {
 	renderer.init();
@@ -28,6 +29,9 @@ void Game::init() {
 	// Add sprites to the scene
 
 	TextureLoadSettings defaultLoad{ TextureFilter::NEAREST, TextureAtlasSettings{ 1,1 } };
+
+	TextureHandle animated_th = Renderer::getInstance().createTexture("images/animated_test.png", TextureLoadSettings{ TextureFilter::NEAREST, TextureAtlasSettings{ 2,2 } });
+
 
 	std::unique_ptr<Sprite> cat = std::make_unique<Sprite>(
 		Vec2{ 100.0f, 100.0f },
@@ -48,7 +52,7 @@ void Game::init() {
 	std::unique_ptr<AnimatedSprite> animatedTest = std::make_unique<AnimatedSprite>(
 		Vec2{ 600.0f, 300.0f },
 		Vec2{ 32.0f, 32.0f },
-		Renderer::getInstance().createTexture("images/animated_test.png", TextureLoadSettings{ TextureFilter::NEAREST, TextureAtlasSettings{ 2,2 }}),
+		animated_th,
 		10
 	);
 	scene.getRoot()->addChild(std::move(animatedTest));
@@ -60,7 +64,27 @@ void Game::init() {
 		20);
 	scene.getRoot()->addChild(std::move(pika));
 
+	std::unique_ptr<Tilemap> tilemap = std::make_unique<Tilemap>(
+		animated_th,
+		32
+	);
+	tilemap.get()->rows = 20;
+	tilemap.get()->cols = 5;
+
+	Tile frame1 = Tile{};
+	frame1.frame = 1;
+	Tile frame2 = Tile{};
+	frame2.frame = 2;
+
+	for (int i = 0; i < 100; i++) {
+		tilemap.get()->tiles.at(i) = (i % 2 == 0) ? frame1 : frame2;
+	}
+	tilemap.get()->tiles.at(15).reset();
+
+	tilemap.get()->transform.position.x = 650.0f;
+	tilemap.get()->transform.position.y = 50.0f;
 	
+	scene.getRoot()->addChild(std::move(tilemap));
 	
 	//TODO: scene swapping
 	//TODO: add dummy game object to hold lines, renderer holds list of pointers, so object needs to persist
